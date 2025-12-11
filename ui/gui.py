@@ -82,6 +82,10 @@ class MarkItDownGUI:
         self.use_ocr_var = tk.BooleanVar(value=settings.docintel_enabled)
         ttk.Checkbutton(ocr_frame, text="Azure Document Intelligence を使用（OCR有効）",
                        variable=self.use_ocr_var).pack(anchor=tk.W, padx=5, pady=5)
+
+        self.extract_figures_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(ocr_frame, text="図形を抽出してMarkdownに埋め込む",
+                       variable=self.extract_figures_var).pack(anchor=tk.W, padx=5, pady=5)
         ttk.Label(ocr_frame, text="※無効時はMarkItDown標準変換のみ使用",
                  font=('Arial', 9), foreground='gray').pack(anchor=tk.W, padx=20)
 
@@ -209,10 +213,12 @@ class MarkItDownGUI:
         self.root.after(0, lambda: self.log(f"変換開始: {input_p}"))
 
         use_ocr = self.use_ocr_var.get()
+        extract_figures = self.extract_figures_var.get()
         service = LocalConversionService(
             str(input_p.parent),
             str(output_path.parent) if output_path.parent != input_p.parent else None,
-            use_ocr=use_ocr
+            use_ocr=use_ocr,
+            extract_figures=extract_figures
         )
         result = service.convert_file(input_p)
 
@@ -236,14 +242,16 @@ class MarkItDownGUI:
             return
 
         use_ocr = self.use_ocr_var.get()
+        extract_figures = self.extract_figures_var.get()
         ocr_status = "有効" if use_ocr else "無効"
+        figures_status = "有効" if extract_figures else "無効"
 
         self.root.after(0, lambda: self.log(f"フォルダ変換開始: {input_dir}"))
         self.root.after(0, lambda: self.log(f"出力先: {output_dir}"))
         self.root.after(0, lambda: self.log(f"対象拡張子: {', '.join(exts)}"))
-        self.root.after(0, lambda: self.log(f"OCR: {ocr_status}"))
+        self.root.after(0, lambda: self.log(f"OCR: {ocr_status}, 図形抽出: {figures_status}"))
 
-        service = LocalConversionService(input_dir, output_dir, use_ocr=use_ocr)
+        service = LocalConversionService(input_dir, output_dir, use_ocr=use_ocr, extract_figures=extract_figures)
 
         success_count = 0
         failure_count = 0

@@ -40,6 +40,7 @@ pydub==0.25.1
 pyinstaller==6.17.0
 pyinstaller-hooks-contrib==2025.10
 PyJWT==2.10.1
+PyMuPDF==1.26.6
 pyreadline3==3.5.4
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.1

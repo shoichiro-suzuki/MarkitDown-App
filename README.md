@@ -8,6 +8,7 @@ MarkItDown + Azure Document Intelligence を使ったドキュメント→Markdo
 - **Azure Document Intelligence連携**: スキャンPDF・画像のOCR対応
   - GUI/CLIでOCR有効/無効を切り替え可能
   - テキスト埋め込みPDFは標準変換、スキャン画像はOCR処理
+- **図形抽出・埋め込み**: Document Intelligenceの座標情報を使って図形を画像として切り出し、Markdownに埋め込み
 - **フォルダ一括変換**: 対象拡張子を指定して一括処理
 
 ## セットアップ
@@ -67,6 +68,11 @@ python app.py local file <input-file> --output <output-file>
 python app.py local file ./docs/sample.pdf --output ./output/sample.md
 ```
 
+図形抽出を有効にする場合:
+```bash
+python app.py local file ./docs/sample.pdf --extract-figures
+```
+
 #### フォルダ一括変換
 
 ```bash
@@ -76,6 +82,11 @@ python app.py local folder --input <input-dir> --output <output-dir> --ext <exte
 例:
 ```bash
 python app.py local folder --input ./docs --output ./docs_md --ext .pdf --ext .docx
+```
+
+図形抽出を有効にする場合:
+```bash
+python app.py local folder --input ./docs --output ./docs_md --extract-figures
 ```
 
 デフォルト設定で実行:
@@ -96,6 +107,8 @@ python app.py local folder
 │   └── converter_service.py  # 変換ユースケース
 ├── infra/
 │   ├── markitdown_client.py  # MarkItDownラッパー
+│   ├── custom_docintel_converter.py  # Document Intelligence直接呼び出し
+│   ├── figure_extractor.py   # 図形切り出しモジュール
 │   └── local_fs_repo.py      # ファイルシステム操作
 └── ui/
     ├── cli.py                # CLIコマンド

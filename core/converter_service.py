@@ -12,22 +12,38 @@ logger = logging.getLogger(__name__)
 class LocalConversionService:
     """ローカルファイル変換サービス"""
 
-    def __init__(self, input_root: str, output_root: str = None, use_ocr: bool = None):
+    def __init__(
+        self,
+        input_root: str,
+        output_root: str = None,
+        use_ocr: bool = None,
+        extract_figures: bool = False
+    ):
         """
         Args:
             input_root: 入力ルートディレクトリ
             output_root: 出力ルートディレクトリ
             use_ocr: OCR使用フラグ。Noneの場合は設定ファイルの値を使用
+            extract_figures: 図形抽出フラグ
         """
         self.repo = LocalFSRepository(input_root)
         self.output_root = Path(output_root) if output_root else None
-        self.md_client = MarkItDownClient(use_docintel=use_ocr)
+        self.extract_figures = extract_figures
+        self.md_client = MarkItDownClient(use_docintel=use_ocr, extract_figures=extract_figures)
 
     def convert_file(self, src_path: Path) -> ConversionResult:
         """単一ファイル変換"""
         try:
-            markdown = self.md_client.convert_path(src_path)
             dst = self.repo.get_output_path(src_path, self.output_root)
+
+            # 図形抽出時は専用ディレクトリを作成
+            figures_dir = None
+            if self.extract_figures:
+                figures_dir = dst.parent / f"{dst.stem}_figures"
+                figures_dir.mkdir(parents=True, exist_ok=True)
+
+            markdown = self.md_client.convert_path(src_path, figures_output_dir=figures_dir)
+            dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_text(markdown, encoding="utf-8")
             return ConversionResult(str(src_path), str(dst), True)
         except Exception as e:

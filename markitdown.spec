@@ -23,6 +23,7 @@ a = Analysis(
     ],
     hiddenimports=[
         'azure.ai.documentintelligence',
+        'azure.ai.documentintelligence.models',
         'azure.core.credentials',
         'markitdown',
         'click',
@@ -38,6 +39,9 @@ a = Analysis(
         'markdownify',
         'magika',
         'onnxruntime',
+        'fitz',
+        'PIL',
+        'PIL.Image',
     ],
     hookspath=[],
     hooksconfig={},
