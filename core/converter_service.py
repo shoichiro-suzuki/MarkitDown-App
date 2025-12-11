@@ -12,10 +12,16 @@ logger = logging.getLogger(__name__)
 class LocalConversionService:
     """ローカルファイル変換サービス"""
 
-    def __init__(self, input_root: str, output_root: str = None):
+    def __init__(self, input_root: str, output_root: str = None, use_ocr: bool = None):
+        """
+        Args:
+            input_root: 入力ルートディレクトリ
+            output_root: 出力ルートディレクトリ
+            use_ocr: OCR使用フラグ。Noneの場合は設定ファイルの値を使用
+        """
         self.repo = LocalFSRepository(input_root)
         self.output_root = Path(output_root) if output_root else None
-        self.md_client = MarkItDownClient()
+        self.md_client = MarkItDownClient(use_docintel=use_ocr)
 
     def convert_file(self, src_path: Path) -> ConversionResult:
         """単一ファイル変換"""

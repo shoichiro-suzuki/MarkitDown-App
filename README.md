@@ -6,6 +6,8 @@ MarkItDown + Azure Document Intelligence を使ったドキュメント→Markdo
 
 - **ローカルファイル変換**: PDF/Office文書をMarkdownに変換
 - **Azure Document Intelligence連携**: スキャンPDF・画像のOCR対応
+  - GUI/CLIでOCR有効/無効を切り替え可能
+  - テキスト埋め込みPDFは標準変換、スキャン画像はOCR処理
 - **フォルダ一括変換**: 対象拡張子を指定して一括処理
 
 ## セットアップ
@@ -40,7 +42,21 @@ DOCINTEL_KEY=your-key
 
 ## 使い方
 
-### 単一ファイル変換
+### GUI版（推奨）
+
+```bash
+python app_gui.py
+```
+
+GUIから以下の操作が可能:
+- 単一ファイル/フォルダ一括変換の選択
+- ファイルブラウザで入力・出力パス指定
+- 対象拡張子の選択
+- 変換進捗・ログのリアルタイム表示
+
+### CLI版
+
+#### 単一ファイル変換
 
 ```bash
 python app.py local file <input-file> --output <output-file>
@@ -51,7 +67,7 @@ python app.py local file <input-file> --output <output-file>
 python app.py local file ./docs/sample.pdf --output ./output/sample.md
 ```
 
-### フォルダ一括変換
+#### フォルダ一括変換
 
 ```bash
 python app.py local folder --input <input-dir> --output <output-dir> --ext <extensions>
@@ -71,7 +87,8 @@ python app.py local folder
 
 ```
 .
-├── app.py                    # エントリーポイント
+├── app.py                    # CLIエントリーポイント
+├── app_gui.py                # GUIエントリーポイント
 ├── config/
 │   └── settings.py           # 設定管理
 ├── core/
@@ -81,7 +98,8 @@ python app.py local folder
 │   ├── markitdown_client.py  # MarkItDownラッパー
 │   └── local_fs_repo.py      # ファイルシステム操作
 └── ui/
-    └── cli.py                # CLIコマンド
+    ├── cli.py                # CLIコマンド
+    └── gui.py                # GUIアプリケーション
 ```
 
 ## 対応ファイル形式
@@ -94,16 +112,28 @@ python app.py local folder
 
 ## パッケージ化（配布用実行ファイル作成）
 
-```bash
-# Windows
-build.bat
+### CLI版のみビルド
 
-# Mac/Linux
-chmod +x build.sh
-./build.sh
+```bash
+.\build.bat
 ```
 
-実行ファイルは `dist/markitdown.exe` に生成されます。
+### GUI版のみビルド
+
+```bash
+.\build_gui.bat
+```
+
+### 両方ビルド
+
+```bash
+.\build_all.bat
+```
+
+### 生成物
+
+- **CLI版**: `dist\markitdown.exe` - コマンドライン実行
+- **GUI版**: `dist\markitdown-gui.exe` - GUIアプリケーション（ダブルクリック起動）
 
 詳細は [docs/build_guide.md](docs/build_guide.md) を参照。
 

@@ -26,12 +26,17 @@ def local():
 @local.command()
 @click.argument('input_path', type=click.Path(exists=True))
 @click.option('--output', '-o', type=click.Path(), help='出力先パス')
-def file(input_path: str, output: str):
+@click.option('--use-ocr/--no-ocr', default=None, help='OCR使用（デフォルト: 設定ファイル）')
+def file(input_path: str, output: str, use_ocr: bool):
     """単一ファイル変換"""
     input_file = Path(input_path)
     output_root = Path(output).parent if output else None
 
-    service = LocalConversionService(str(input_file.parent), str(output_root) if output_root else None)
+    service = LocalConversionService(
+        str(input_file.parent),
+        str(output_root) if output_root else None,
+        use_ocr=use_ocr
+    )
     result = service.convert_file(input_file)
 
     if result.success:
@@ -44,12 +49,13 @@ def file(input_path: str, output: str):
 @click.option('--input', '-i', default=None, help=f'入力ディレクトリ（デフォルト: {settings.local_default_input_dir}）')
 @click.option('--output', '-o', default=None, help=f'出力ディレクトリ（デフォルト: {settings.local_default_output_dir}）')
 @click.option('--ext', '-e', multiple=True, default=['.pdf', '.docx', '.pptx', '.xlsx'], help='対象拡張子')
-def folder(input: str, output: str, ext: tuple):
+@click.option('--use-ocr/--no-ocr', default=None, help='OCR使用（デフォルト: 設定ファイル）')
+def folder(input: str, output: str, ext: tuple, use_ocr: bool):
     """フォルダ一括変換"""
     input_dir = input or settings.local_default_input_dir
     output_dir = output or settings.local_default_output_dir
 
-    service = LocalConversionService(input_dir, output_dir)
+    service = LocalConversionService(input_dir, output_dir, use_ocr=use_ocr)
     exts = set(ext)
 
     success_count = 0
