@@ -5,7 +5,7 @@ block_cipher = None
 import sys
 from pathlib import Path
 
-# magikaのモデルファイルを含める
+# magikaの全データファイルを含める
 magika_path = Path(sys.executable).parent / 'Lib' / 'site-packages' / 'magika'
 if not magika_path.exists():
     # 開発環境の場合
@@ -19,7 +19,7 @@ a = Analysis(
     binaries=[],
     datas=[
         ('.env.example', '.'),
-        (str(magika_path / 'models'), 'magika/models'),
+        (str(magika_path), 'magika'),  # magika全体を含める
     ],
     hiddenimports=[
         'azure.ai.documentintelligence',
