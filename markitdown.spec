@@ -2,12 +2,24 @@
 
 block_cipher = None
 
+import sys
+from pathlib import Path
+
+# magikaのモデルファイルを含める
+magika_path = Path(sys.executable).parent / 'Lib' / 'site-packages' / 'magika'
+if not magika_path.exists():
+    # 開発環境の場合
+    import magika
+    import os
+    magika_path = Path(os.path.dirname(magika.__file__))
+
 a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=[],
     datas=[
         ('.env.example', '.'),
+        (str(magika_path / 'models'), 'magika/models'),
     ],
     hiddenimports=[
         'azure.ai.documentintelligence',
@@ -25,6 +37,7 @@ a = Analysis(
         'lxml',
         'markdownify',
         'magika',
+        'onnxruntime',
     ],
     hookspath=[],
     hooksconfig={},
